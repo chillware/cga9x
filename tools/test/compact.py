@@ -128,8 +128,9 @@ def main():
     stale = [i for i in range(224) if i not in omitted]
     assert stale[86:91] == [99, 101, 103, 105, 107]
     (out/'stale.bin').write_bytes(struct.pack('<200H', *stale))
-    src = Path('vxd_herc.c').read_text()
-    bounds = Path('vxd_wram.c').read_text()
+    source = Path(__file__).resolve().parents[2] / 'src'
+    src = (source / 'vxd_herc.c').read_text()
+    bounds = (source / 'vxd_wram.c').read_text()
     cursor = src[src.index('static void herc_cursor_composite('):]
     code = HEADER + bounds[bounds.index('#define SWAP_DW'):bounds.index('\n}',bounds.index('void wram_changes('))+2]
     code += '\n' + cursor[:cursor.index('\n}')+2] + '\n'

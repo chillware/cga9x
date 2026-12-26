@@ -1,4 +1,4 @@
-INCS = -I$(%WATCOM)\h\win -Iddk
+INCS = -I$(%WATCOM)\h\win -Isrc\ddk -Isrc
 
 VER_BUILD = 120
 
@@ -15,7 +15,7 @@ FLAGS += -DCGA9X_STROKE_LINES
 
 # Fixer utility for NE/VXD output
 FIXLINK_EXE = fixlink.exe
-FIXLINK_CC  = wcl386 -q fixlink\fixlink.c -fe=$(FIXLINK_EXE)
+FIXLINK_CC  = wcl386 -q src\fixlink\fixlink.c -fe=$(FIXLINK_EXE)
 
 # Debug logging: run "wmake DBGPRINT=1" to enable, or plain "wmake" for release.
 # DBGPRINT = 1
@@ -49,103 +49,103 @@ DISPLAY_DRIVER_RC = wrc -q $(DRIVER).res $@ && .\$(FIXLINK_EXE) -40 $@
 all : $(DRIVER).drv $(DRIVER).vxd
 
 # Object files: PM16 RING-3
-dbgprint.obj : dbgprint.c .autodepend
+dbgprint.obj : src/dbgprint.c .autodepend
 	$(CC) $(CFLAGS) -zW $(FLAGS) $<
 
-dibcall.obj : dibcall.c .autodepend
+dibcall.obj : src/dibcall.c .autodepend
 	$(CC) $(CFLAGS) -zW $(INCS) $(FLAGS) $<
 
-dibthunk.obj : dibthunk.asm
+dibthunk.obj : src/dibthunk.asm
 	wasm -q -DHWBLT $(FLAGS) $<
 
-dddrv.obj : dddrv.c .autodepend
+dddrv.obj : src/dddrv.c .autodepend
 	$(CC) $(CFLAGS) -zW $(INCS) $(FLAGS) $<
 
-drvlib.obj: drvlib.c .autodepend
+drvlib.obj: src/drvlib.c .autodepend
 	$(CC) $(CFLAGS) -zW $(INCS) $(FLAGS) $<
 
-enable.obj : enable.c .autodepend
+enable.obj : src/enable.c .autodepend
 	$(CC) $(CFLAGS) -zW $(INCS) $(FLAGS) $<
 
-init.obj : init.c .autodepend
+init.obj : src/init.c .autodepend
 	$(CC) $(CFLAGS) -zW $(INCS) $(FLAGS) $<
 
-control.obj : control.c .autodepend
+control.obj : src/control.c .autodepend
 	$(CC) $(CFLAGS) -zW $(INCS) $(FLAGS) $<
 
-pm16_calls_herc.obj : pm16_calls_herc.c .autodepend
+pm16_calls_herc.obj : src/pm16_calls_herc.c .autodepend
 	$(CC) $(CFLAGS) -zW $(INCS) $(FLAGS) $<
 
-palette.obj : palette.c .autodepend
+palette.obj : src/palette.c .autodepend
 	$(CC) $(CFLAGS) -zW $(INCS) $(FLAGS) $<
 
-sswhook.obj : sswhook.asm
+sswhook.obj : src/sswhook.asm
 	wasm -q $(FLAGS) $<
 
-modes_herc.obj : modes_herc.c .autodepend
+modes_herc.obj : src/modes_herc.c .autodepend
 	$(CC) $(CFLAGS) -zW $(INCS) $(FLAGS) $<
 
-scrsw_herc.obj : scrsw_herc.c .autodepend
+scrsw_herc.obj : src/scrsw_herc.c .autodepend
 	$(CC) $(CFLAGS) -zW $(INCS) $(FLAGS) $<
 
 # Object files: PM32 RING-0
 
-dbgprint32.obj : dbgprint32.c .autodepend
+dbgprint32.obj : src/dbgprint32.c .autodepend
 	$(CC32) $(CFLAGS32) $(FLAGS) $<
 
-vxd_fbhda.obj : vxd_fbhda.c .autodepend
+vxd_fbhda.obj : src/vxd_fbhda.c .autodepend
 	$(CC32) $(CFLAGS32) $(INCS) $(FLAGS) $<
 
-vxd_lib.obj : vxd_lib.c .autodepend
+vxd_lib.obj : src/vxd_lib.c .autodepend
 	$(CC32) $(CFLAGS32) $(INCS) $(FLAGS) $<
 
-vxd_main_herc.obj : vxd_main_herc.c .autodepend
+vxd_main_herc.obj : src/vxd_main_herc.c .autodepend
 	$(CC32) $(CFLAGS32) $(INCS) $(FLAGS) $<
 
-vxd_herc.obj : vxd_herc.c .autodepend
+vxd_herc.obj : src/vxd_herc.c .autodepend
 	$(CC32) $(CFLAGS32) $(INCS) $(FLAGS) $<
 
-vxd_vdd_herc.obj : vxd_vdd_herc.c .autodepend
+vxd_vdd_herc.obj : src/vxd_vdd_herc.c .autodepend
 	$(CC32) $(CFLAGS32) $(INCS) $(FLAGS) $<
 
-vxd_mouse.obj : vxd_mouse.c .autodepend
+vxd_mouse.obj : src/vxd_mouse.c .autodepend
 	$(CC32) $(CFLAGS32) $(INCS) $(FLAGS) $<
 
-vxd_halloc.obj : vxd_halloc.c .autodepend
+vxd_halloc.obj : src/vxd_halloc.c .autodepend
 	$(CC32) $(CFLAGS32) $(INCS) $(FLAGS) $<
 
-vxd_wram.obj : vxd_wram.c .autodepend
+vxd_wram.obj : src/vxd_wram.c .autodepend
 	$(CC32) $(CFLAGS32) $(INCS) $(FLAGS) $<
 
-vxd_async.obj : vxd_async.c .autodepend
+vxd_async.obj : src/vxd_async.c .autodepend
 	$(CC32) $(CFLAGS32) $(INCS) $(FLAGS) $<
 
 # Resources
-$(DRIVER).res : res/hercmini.rc res/colortab.bin res/config.bin res/fonts.bin res/fonts120.bin .autodepend
-	wrc -q -r -ad -bt=windows -fo=$@ -Ires -I$(%WATCOM)/h/win $(FLAGS) res/hercmini.rc
+$(DRIVER).res : src/res/hercmini.rc src/res/colortab.bin src/res/config.bin src/res/fonts.bin src/res/fonts120.bin .autodepend
+	wrc -q -r -ad -bt=windows -fo=$@ -Isrc\res -Isrc -I$(%WATCOM)/h/win $(FLAGS) src/res/hercmini.rc
 
-res/colortab.bin : res/colortab.c
+src/res/colortab.bin : src/res/colortab.c
 	wcc -q $(INCS) $<
 	wlink op quiet disable 1014, 1023 name $@ sys dos output raw file colortab.obj
 
-res/config.bin : res/config.c
+src/res/config.bin : src/res/config.c
 	wcc -q $(INCS) $<
 	wlink op quiet disable 1014, 1023 name $@ sys dos output raw file config.obj
 
-res/fonts.bin : res/fonts.c .autodepend
+src/res/fonts.bin : src/res/fonts.c .autodepend
 	wcc -q $(INCS) $<
 	wlink op quiet disable 1014, 1023 name $@ sys dos output raw file fonts.obj
 
-res/fonts120.bin : res/fonts120.c .autodepend
+src/res/fonts120.bin : src/res/fonts120.c .autodepend
 	wcc -q $(INCS) $<
 	wlink op quiet disable 1014, 1023 name $@ sys dos output raw file fonts120.obj
 
 # Libraries
-dibeng.lib : ddk/dibeng.lbc
+dibeng.lib : src/ddk/dibeng.lbc
 	wlib -b -q -n -fo -ii @$< $@
 
 # Fixer
-$(FIXLINK_EXE): fixlink/fixlink.c
+$(FIXLINK_EXE): src/fixlink/fixlink.c
 	$(FIXLINK_CC)
 
 $(DRIVER).drv : $(DRIVER).res dibeng.lib $(FIXLINK_EXE) dbgprint.obj &
@@ -255,6 +255,6 @@ clean : .symbolic
     rm *.vxd
     rm *.map
     rm *.res
-    rm res/*.obj
-    rm res/*.bin
+    rm src/res/*.obj
+    rm src/res/*.bin
     -rm -f $(FIXLINK_EXE)
